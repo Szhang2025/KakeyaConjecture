@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>挂谷集合 · 三个60°扇形 · 半径=高</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #0b0e1a;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1100px;
+            width: 100%;
+        }
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #fde68a, #fbbf24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.2rem;
+            border-bottom: 3px solid #fbbf2450;
+            padding-bottom: 0.2rem;
+        }
+        .sub {
+            color: #b9c8f0;
+            margin-bottom: 1.8rem;
+            font-size: 1rem;
+            border-left: 4px solid #fbbf24;
+            padding-left: 1rem;
+            background: #1e274050;
+            border-radius: 0 20px 20px 0;
+            line-height: 1.6;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: rgba(18, 25, 45, 0.85);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 215, 100, 0.15);
+            box-shadow: 0 12px 30px -8px #000000aa;
+            transition: 0.25s;
+        }
+        .card:hover {
+            border-color: #fbbf2470;
+            background: #18234a;
+            transform: translateY(-4px);
+        }
+        .card h2 {
+            color: #fbbf24;
+            font-weight: 500;
+            font-size: 1.2rem;
+            border-bottom: 1px dashed #4a5f90;
+            padding-bottom: 0.3rem;
+            margin-bottom: 0.8rem;
+        }
+        .card p {
+            color: #c9d5fc;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        .card .highlight {
+            color: #fcd34d;
+            font-weight: 500;
+        }
+        .visual-card {
+            grid-column: 1 / -1;
+            background: rgba(13, 20, 40, 0.9);
+            border-radius: 2rem;
+            padding: 1.5rem 1.5rem 1rem 1.5rem;
+            border: 1px solid rgba(255, 215, 100, 0.2);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 800 / 450;
+            background: #0b1020;
+            border-radius: 24px;
+            border: 1px solid #2b3d66;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 0.5rem;
+        }
+        canvas:hover {
+            border-color: #fbbf2480;
+            box-shadow: 0 0 0 2px #fbbf2430;
+        }
+        .caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            color: #98abdf;
+            font-size: 0.9rem;
+            padding: 0 0.3rem;
+        }
+        .caption .hint {
+            background: #1c2748;
+            padding: 0.15rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid #3f5280;
+            font-size: 0.8rem;
+            color: #c8d6ff;
+        }
+        .wiki-section {
+            background: #0f1830;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            border: 1px solid #2f4070;
+            margin-top: 1.5rem;
+        }
+        .wiki-section h3 {
+            color: #fbbf24;
+            font-weight: 500;
+            font-size: 1.1rem;
+            margin-bottom: 0.6rem;
+        }
+        .wiki-section ul {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem 1.5rem;
+        }
+        .wiki-section li {
+            color: #c9d5fc;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            padding-left: 1.2rem;
+            position: relative;
+        }
+        .wiki-section li::before {
+            content: "▹";
+            color: #fbbf24;
+            position: absolute;
+            left: 0;
+        }
+        .footnote {
+            margin-top: 2rem;
+            text-align: center;
+            color: #7f93c9;
+            border-top: 1px solid #26375e;
+            padding-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .footnote a {
+            color: #fbbf24;
+            text-decoration: none;
+            border-bottom: 1px dotted #fbbf2460;
+        }
+        .mode-selector {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .mode-selector button {
+            background: #1f2d55;
+            border: none;
+            color: #b4c8fc;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            border: 1px solid #3f5280;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .mode-selector button:hover {
+            background: #2f4080;
+            border-color: #fbbf24;
+        }
+        .mode-selector button.active {
+            background: #fbbf24;
+            color: #0b0e1a;
+            border-color: #fbbf24;
+            box-shadow: 0 0 20px #fbbf2440;
+        }
+        @media (max-width: 700px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .wiki-section ul {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌀 挂谷集合 · 三个60°扇形</h1>
+        <div class="sub">
+            基于 <strong>维基百科</strong> · 王虹 (Hong Wang) 2025 年证明三维挂谷猜想
+        </div>
+
+        <div class="grid">
+            <div class="visual-card">
+                <div class="mode-selector">
+                    <button class="active" data-mode="0">🔵 定义</button>
+                    <button data-mode="1">🟢 三尖内摆线</button>
+                    <button data-mode="2">🔶 三个60°扇形</button>
+                </div>
+                <canvas id="kakeyaCanvas" width="800" height="450"></canvas>
+                <div class="caption">
+                    <span id="modeLabel">🔵 模式 1: 挂谷集合定义</span>
+                    <span class="hint">🔄 点击切换</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📐 定义</h2>
+                <p><strong>挂谷集合</strong> 是包含<span class="highlight">所有方向单位线段</span>的点集。</p>
+            </div>
+
+            <div class="card">
+                <h2>🧩 贝西科维奇构造</h2>
+                <p>存在面积<span class="highlight">任意小</span>的挂谷集，核心是 <strong>Perron 树</strong>：</p>
+                <p>1. 把细三角形的底边切成 2ⁿ 份，得到 2ⁿ 个共享顶点的细长三角形（每个已覆盖一小段方向）。</p>
+                <p>2. 把这些细三角形<span class="highlight">水平平移</span>，让底边尽量重叠（像扑克牌那样错开摊开），顶点则分散开。</p>
+                <p>3. 平移<strong>不改变方向</strong>——线段的方向只取决于它自身的朝向，与位置无关，所以覆盖的方向集合不变，但重叠后<span class="highlight">面积大幅缩小</span>。</p>
+                <p>4. 递归地对每个细三角形重复切分+重叠，n→∞ 时面积→0，方向集合始终不变。</p>
+                <p style="color:#7f93c9;font-size:0.85rem;margin-top:0.4rem;">（右图三个 60° 扇形的旋转-平移，只负责让针"掉头"，真正把面积压到 0 的是这里的 Perron 树平移重叠。）</p>
+            </div>
+
+            <div class="visual-card">
+                <h2 style="color:#fbbf24;font-weight:500;font-size:1.2rem;margin-bottom:0.8rem;">📉 Perron 树：平移重叠如何压缩面积</h2>
+                <svg width="100%" viewBox="0 0 680 320" style="display:block;">
+                    <g fill="rgba(196,181,253,0.18)" stroke="rgba(196,181,253,0.55)" stroke-width="1">
+                        <path d="M180 40 L60 250 L108 250 Z"/>
+                        <path d="M180 40 L108 250 L156 250 Z"/>
+                        <path d="M180 40 L156 250 L204 250 Z"/>
+                        <path d="M180 40 L204 250 L252 250 Z"/>
+                        <path d="M180 40 L252 250 L300 250 Z"/>
+                    </g>
+                    <text x="180" y="278" text-anchor="middle" fill="#c9d5fc" font-size="13">切分后的细三角形</text>
+                    <text x="180" y="296" text-anchor="middle" fill="#8a9fd0" font-size="12">共享顶点，底边并排，面积较大</text>
+
+                    <line x1="330" y1="145" x2="378" y2="145" stroke="#fbbf24" stroke-width="2" marker-end="url(#perronArrow)"/>
+                    <text x="354" y="132" text-anchor="middle" fill="#fbbf24" font-size="13">平移</text>
+
+                    <g fill="rgba(251,191,36,0.16)" stroke="#fbbf24" stroke-width="1">
+                        <path d="M420 40 L470 250 L518 250 Z" opacity="0.5"/>
+                        <path d="M440 40 L482 250 L530 250 Z" opacity="0.65"/>
+                        <path d="M460 40 L494 250 L542 250 Z" opacity="0.8"/>
+                        <path d="M480 40 L506 250 L554 250 Z" opacity="0.9"/>
+                        <path d="M500 40 L518 250 L566 250 Z" opacity="1"/>
+                    </g>
+                    <text x="490" y="278" text-anchor="middle" fill="#c9d5fc" font-size="13">平移后顶点分散、底边重叠</text>
+                    <text x="490" y="296" text-anchor="middle" fill="#4ade80" font-size="12">方向不变，面积明显缩小</text>
+
+                    <defs>
+                        <marker id="perronArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M2 1L8 5L2 9" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </marker>
+                    </defs>
+                </svg>
+            </div>
+
+            <div class="card">
+                <h2>📏 挂谷猜想 (3D)</h2>
+                <p>2025 年，<strong>王虹</strong> 与 Joshua Zahl 证明了三维挂谷猜想。</p>
+            </div>
+
+            <div class="card">
+                <h2>🔬 三个60°扇形的真实运动顺序</h2>
+                <p>1. 在 AC 边上取 D，AD=高。绕 A <span class="highlight">顺时针旋转</span> 60°，D→E（E 在 AB 上）</p>
+                <p>2. 沿 AB <span class="highlight">平移</span>，直到 E→B（此时 A→F）</p>
+                <p>3. 绕 B 旋转 60°，F→G（G 在 BC 上），再沿 BC 平移到 G→C（B→H）</p>
+                <p>4. 绕 C 旋转 60°，H→ CA 上一点，再平移回到起点，循环闭合</p>
+            </div>
+        </div>
+
+        <div class="wiki-section">
+            <h3>📖 维基百科 · 挂谷集合</h3>
+            <ul>
+                <li><strong>挂谷转针问题</strong>：凸集最小面积 <sup>1</sup>⁄<sub>√3</sub>，非凸时可任意小。</li>
+                <li><strong>贝西科维奇集合</strong>：测度为 0 的挂谷集。</li>
+                <li><strong>王虹与 Zahl (2025)</strong>：证明三维挂谷猜想。</li>
+            </ul>
+        </div>
+
+        <div class="footnote">
+            📚 参考 <a href="https://zh.wikipedia.org/wiki/%E6%8C%82%E8%B0%B7%E9%9B%86%E5%90%88" target="_blank">维基百科 · 挂谷集合</a>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('kakeyaCanvas');
+            const ctx = canvas.getContext('2d');
+            const modeLabel = document.getElementById('modeLabel');
+            const modeButtons = document.querySelectorAll('.mode-selector button');
+            const W = 800,
+                H = 450;
+
+            let currentMode = 0;
+            let angle = 0;
+            let speed = 0.02;
+            let trail1 = [];
+            let trail2 = [];
+            const MAX_TRAIL = 300;
+            let animationId = null;
+
+            // ---- 内摆线参数 ----
+            const cx = 380,
+                cy = 220;
+            const R = 150;
+            const r = R / 3;
+
+            // ---- 等边三角形 ----
+            const side = 180;
+            const height = side * Math.sqrt(3) / 2;
+
+            const Ax = cx,
+                Ay = cy - height * 2 / 3;
+            const Bx = cx - side / 2,
+                By = cy + height / 3;
+            const Cx = cx + side / 2,
+                Cy = cy + height / 3;
+
+            const A = { x: Ax, y: Ay };
+            const B = { x: Bx, y: By };
+            const C = { x: Cx, y: Cy };
+
+            // 扇形半径 = 高（与手写笔记一致：AD = 高）
+            const segLen = height;
+
+            // ---- 三尖内摆线 ----
+            function getDeltoid(t) {
+                const x = (R - r) * Math.cos(t) + r * Math.cos((R - r) / r * t);
+                const y = (R - r) * Math.sin(t) - r * Math.sin((R - r) / r * t);
+                return { x: cx + x, y: cy + y };
+            }
+
+            function getBranch(t, offset) {
+                const x = (R - r) * Math.cos(t + offset) + r * Math.cos((R - r) / r * (t + offset));
+                const y = (R - r) * Math.sin(t + offset) - r * Math.sin((R - r) / r * (t + offset));
+                return { x: cx + x, y: cy + y };
+            }
+
+            function getTangentDir(t) {
+                const dt = 0.001;
+                const p = getDeltoid(t);
+                const p_next = getDeltoid(t + dt);
+                const dx = p_next.x - p.x;
+                const dy = p_next.y - p.y;
+                const len = Math.hypot(dx, dy);
+                if (len === 0) return { ux: 1, uy: 0 };
+                return { ux: dx / len, uy: dy / len };
+            }
+
+            function getDeltoidEndpoints(t) {
+                const p1 = getBranch(t, 0);
+                const p2 = getBranch(t + Math.PI, 0);
+                return { p1, p2 };
+            }
+
+            function getDeltoidMidpoint(t) {
+                const { p1, p2 } = getDeltoidEndpoints(t);
+                return { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+            }
+
+            function getDeltoidLength(t) {
+                const { p1, p2 } = getDeltoidEndpoints(t);
+                return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            }
+
+            // ---- 工具 ----
+            function dist(p1, p2) {
+                return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            }
+
+            function pointInTriangle(px, py) {
+                const d1 = (px - Bx) * (Ay - By) - (Ax - Bx) * (py - By);
+                const d2 = (px - Cx) * (By - Cy) - (Bx - Cx) * (py - Cy);
+                const d3 = (px - Ax) * (Cy - Ay) - (Cx - Ax) * (py - Ay);
+                const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+                const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+                return !(hasNeg && hasPos);
+            }
+
+            // 规范化角度差到 (-PI, PI]
+            function angleDiff(a1, a0) {
+                let d = a1 - a0;
+                while (d > Math.PI) d -= 2 * Math.PI;
+                while (d < -Math.PI) d += 2 * Math.PI;
+                return d;
+            }
+
+            // 顶点 V 处，从指向 prevV 方向 扫到 指向 nextV 方向 的扇形角度（用于绘制与旋转，二者共用同一套角度）
+            function vertexSectorAngles(V, prevV, nextV) {
+                const angPrev = Math.atan2(prevV.y - V.y, prevV.x - V.x);
+                const angNext = Math.atan2(nextV.y - V.y, nextV.x - V.x);
+                const d = angleDiff(angNext, angPrev);
+                return { start: angPrev, end: angPrev + d, delta: d, ccw: d < 0 };
+            }
+
+            // ---- 三个60°扇形构造（严格按手写笔记：旋转→平移→旋转→平移→旋转→平移，首尾相接） ----
+            // 顶点顺序 A -> B -> C -> A，循环使用
+            const vertices = [A, B, C];
+
+            function getTriangleEndpoints(t) {
+                const a = ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                const totalPhases = 6;
+                const raw = a / (2 * Math.PI / totalPhases);
+                const ph = Math.floor(raw) % totalPhases;
+                const local = raw - Math.floor(raw);
+
+                const vertexIndex = Math.floor(ph / 2) % 3;
+                const V = vertices[vertexIndex];
+                const nextV = vertices[(vertexIndex + 1) % 3];
+                const prevV = vertices[(vertexIndex + 2) % 3];
+
+                let p1, p2;
+
+                if (ph % 2 === 0) {
+                    // 旋转阶段：绕 V 旋转，线段另一端从"指向 prevV 方向"扫到"指向 nextV 方向"，正好 60°
+                    const sec = vertexSectorAngles(V, prevV, nextV);
+                    const ang = sec.start + local * sec.delta;
+                    p1 = { x: V.x, y: V.y };
+                    p2 = {
+                        x: V.x + segLen * Math.cos(ang),
+                        y: V.y + segLen * Math.sin(ang)
+                    };
+                } else {
+                    // 平移阶段：沿 V -> nextV 方向整体平移，直到扫到的端点抵达 nextV
+                    const dx = nextV.x - V.x,
+                        dy = nextV.y - V.y;
+                    const distVN = Math.hypot(dx, dy);
+                    const ux = dx / distVN,
+                        uy = dy / distVN;
+                    const slideDist = local * (distVN - segLen);
+
+                    // 起点：p1 从 V 出发，p2 从 (V + segLen 方向) 出发，两点同步平移
+                    p1 = { x: V.x + slideDist * ux, y: V.y + slideDist * uy };
+                    p2 = {
+                        x: V.x + segLen * ux + slideDist * ux,
+                        y: V.y + segLen * uy + slideDist * uy
+                    };
+                }
+
+                return { p1, p2 };
+            }
+
+            function getTriangleMidpoint(t) {
+                const { p1, p2 } = getTriangleEndpoints(t);
+                return { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+            }
+
+            function getTriangleLength(t) {
+                const { p1, p2 } = getTriangleEndpoints(t);
+                return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            }
+
+            // ---- 绘制扇形 ----
+            function drawSector(center, radius, startAngle, endAngle, color, alpha, ccw) {
+                ctx.beginPath();
+                ctx.moveTo(center.x, center.y);
+                ctx.arc(center.x, center.y, radius, startAngle, endAngle, !!ccw);
+                ctx.closePath();
+                ctx.fillStyle = `rgba(${color}, ${alpha})`;
+                ctx.fill();
+                ctx.strokeStyle = `rgba(${color}, ${alpha * 0.5})`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // ---- 绘制三角形 + 三个60°扇形 ----
+            function drawTriangleAndSectors() {
+                // 三角形
+                ctx.beginPath();
+                ctx.moveTo(A.x, A.y);
+                ctx.lineTo(B.x, B.y);
+                ctx.lineTo(C.x, C.y);
+                ctx.closePath();
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
+                ctx.lineWidth = 2.5;
+                ctx.shadowColor = '#fbbf2480';
+                ctx.shadowBlur = 8;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // 顶点
+                const vertexLabels = [
+                    { p: A, label: 'A' },
+                    { p: B, label: 'B' },
+                    { p: C, label: 'C' }
+                ];
+                vertexLabels.forEach(v => {
+                    ctx.beginPath();
+                    ctx.arc(v.p.x, v.p.y, 6, 0, 2 * Math.PI);
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.5)';
+                    ctx.fill();
+                    ctx.fillStyle = '#5a6f9f';
+                    ctx.font = '12px "Segoe UI", sans-serif';
+                    ctx.fillText(v.label, v.p.x + 10, v.p.y - 8);
+                });
+
+                // 三个 60° 扇形（半径 = 高，角度按实际顶点方向计算，与运动一致）
+                const r = segLen;
+                const secA = vertexSectorAngles(A, C, B); // A: 从指向C 扫到 指向B
+                const secB = vertexSectorAngles(B, A, C); // B: 从指向A 扫到 指向C
+                const secC = vertexSectorAngles(C, B, A); // C: 从指向B 扫到 指向A
+
+                drawSector(A, r, secA.start, secA.end, '251, 191, 36', 0.15, secA.ccw);
+                drawSector(B, r, secB.start, secB.end, '251, 146, 60', 0.15, secB.ccw);
+                drawSector(C, r, secC.start, secC.end, '196, 181, 253', 0.15, secC.ccw);
+
+                // 扇形边界弧线
+                const sectorData = [
+                    { center: A, s: secA, color: 'rgba(251, 191, 36, 0.4)' },
+                    { center: B, s: secB, color: 'rgba(251, 146, 60, 0.4)' },
+                    { center: C, s: secC, color: 'rgba(196, 181, 253, 0.4)' }
+                ];
+                sectorData.forEach(sd => {
+                    ctx.beginPath();
+                    ctx.arc(sd.center.x, sd.center.y, r, sd.s.start, sd.s.end, sd.s.ccw);
+                    ctx.strokeStyle = sd.color;
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([4, 6]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                });
+
+                // 标注
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.5)';
+                ctx.font = '12px "Segoe UI", sans-serif';
+                const lx = (A.x + B.x + C.x) / 3;
+                const ly = (A.y + B.y + C.y) / 3;
+                ctx.fillText('三个 60° 扇形 · 公共部分 → 面积任意小', lx - 80, ly + 4);
+
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.3)';
+                ctx.font = '10px "Segoe UI", sans-serif';
+                ctx.fillText('60°', A.x + r * 0.5, A.y - 6);
+                ctx.fillText('60°', B.x - r * 0.4, B.y + r * 0.35);
+                ctx.fillText('60°', C.x + r * 0.25, C.y + r * 0.45);
+
+                // 显示半径 = 高，与对边相切
+                ctx.fillStyle = 'rgba(74, 222, 128, 0.25)';
+                ctx.font = '10px "Segoe UI", sans-serif';
+                ctx.fillText(`半径 = 高 = ${segLen.toFixed(0)} px`, cx - 50, cy + height * 2 / 3 + 15);
+                ctx.fillText(`扇形与对边相切 ✓`, cx - 40, cy + height * 2 / 3 + 32);
+
+                // 标记切点（等边三角形中，顶点高的垂足正好是对边中点）
+                const midBC = { x: (B.x + C.x) / 2, y: (B.y + C.y) / 2 };
+                const midCA = { x: (C.x + A.x) / 2, y: (C.y + A.y) / 2 };
+                const midAB = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+
+                const tangencyPoints = [
+                    { p: midBC, label: '切点', color: 'rgba(251, 191, 36, 0.6)' },
+                    { p: midCA, label: '切点', color: 'rgba(251, 146, 60, 0.6)' },
+                    { p: midAB, label: '切点', color: 'rgba(196, 181, 253, 0.6)' }
+                ];
+                tangencyPoints.forEach(t => {
+                    ctx.beginPath();
+                    ctx.arc(t.p.x, t.p.y, 5, 0, 2 * Math.PI);
+                    ctx.fillStyle = t.color;
+                    ctx.fill();
+                });
+            }
+
+            // ---- 绘制三尖内摆线 ----
+            function drawDeltoid() {
+                ctx.beginPath();
+                ctx.arc(cx, cy, R, 0, 2 * Math.PI);
+                ctx.strokeStyle = '#2f4070';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([5, 7]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                for (let off = 0; off < 3; off++) {
+                    const colors = ['rgba(251, 191, 36, 0.35)', 'rgba(251, 146, 60, 0.35)',
+                    'rgba(196, 181, 253, 0.25)'];
+                    ctx.beginPath();
+                    for (let t = 0; t <= 2 * Math.PI * 3; t += 0.02) {
+                        const p = getBranch(t, off * 2 * Math.PI / 3);
+                        if (t === 0) ctx.moveTo(p.x, p.y);
+                        else ctx.lineTo(p.x, p.y);
+                    }
+                    ctx.strokeStyle = colors[off];
+                    ctx.lineWidth = 2.5;
+                    ctx.shadowColor = '#fbbf2480';
+                    ctx.shadowBlur = 6;
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+
+                for (let i = 0; i < 3; i++) {
+                    const t = i * 2 * Math.PI / 3;
+                    const p = getBranch(t, 0);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 6, 0, 2 * Math.PI);
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.5)';
+                    ctx.fill();
+                    ctx.fillStyle = '#5a6f9f';
+                    ctx.font = '11px "Segoe UI", sans-serif';
+                    ctx.fillText(`尖点${i+1}`, p.x + 8, p.y - 8);
+                }
+
+                const midRadius = (R - r) / 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, midRadius, 0, 2 * Math.PI);
+                ctx.strokeStyle = 'rgba(74, 222, 128, 0.4)';
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([4, 6]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = 'rgba(74, 222, 128, 0.2)';
+                ctx.font = '11px "Segoe UI", sans-serif';
+                ctx.fillText('中点轨迹圆', cx + midRadius + 10, cy - 8);
+            }
+
+            // ---- 模式0 ----
+            function drawMode0() {
+                ctx.clearRect(0, 0, W, H);
+                ctx.fillStyle = '#0b1020';
+                ctx.fillRect(0, 0, W, H);
+
+                const centerX = 380,
+                    centerY = 220;
+                const len = 130;
+
+                for (let i = 0; i < 48; i++) {
+                    const ang = (i / 48) * 2 * Math.PI;
+                    const x = centerX + len * Math.cos(ang);
+                    const y = centerY + len * Math.sin(ang);
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY);
+                    ctx.lineTo(x, y);
+                    ctx.strokeStyle = `rgba(251, 191, 36, ${0.12 + 0.025 * (i % 8)})`;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+
+                const currentAng = angle;
+                const x1 = centerX + len * Math.cos(currentAng);
+                const y1 = centerY + len * Math.sin(currentAng);
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 25;
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(x1, y1);
+                ctx.strokeStyle = '#fcd34d';
+                ctx.lineWidth = 5;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(x1, y1, 7, 0, 2 * Math.PI);
+                ctx.fillStyle = '#fde68a';
+                ctx.shadowBlur = 15;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 7, 0, 2 * Math.PI);
+                ctx.fillStyle = '#fbbf24';
+                ctx.shadowBlur = 18;
+                ctx.shadowColor = '#fbbf24';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = '#b4c8fc';
+                ctx.font = '15px "Segoe UI", monospace';
+                ctx.fillText(`方向: ${(currentAng * 180 / Math.PI % 360).toFixed(0)}°`, 20, 35);
+                ctx.fillStyle = '#8a9fd0';
+                ctx.font = '13px "Segoe UI", sans-serif';
+                ctx.fillText('✓ 包含所有方向的单位线段', 20, 60);
+            }
+
+            // ---- 模式1 ----
+            function drawMode1() {
+                ctx.clearRect(0, 0, W, H);
+                ctx.fillStyle = '#0b1020';
+                ctx.fillRect(0, 0, W, H);
+
+                drawDeltoid();
+
+                if (trail1.length > 2) {
+                    ctx.beginPath();
+                    for (let i = 0; i < trail1.length; i++) {
+                        const p = trail1[i];
+                        if (i === 0) ctx.moveTo(p.x, p.y);
+                        else ctx.lineTo(p.x, p.y);
+                    }
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 3;
+                    ctx.shadowColor = '#fbbf2480';
+                    ctx.shadowBlur = 12;
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+
+                if (trail2.length > 2) {
+                    ctx.beginPath();
+                    for (let i = 0; i < trail2.length; i++) {
+                        const p = trail2[i];
+                        if (i === 0) ctx.moveTo(p.x, p.y);
+                        else ctx.lineTo(p.x, p.y);
+                    }
+                    ctx.strokeStyle = '#fb923c';
+                    ctx.lineWidth = 3;
+                    ctx.shadowColor = '#fb923c80';
+                    ctx.shadowBlur = 12;
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+
+                const { p1, p2 } = getDeltoidEndpoints(angle);
+                const mid = getDeltoidMidpoint(angle);
+                const needleLen = getDeltoidLength(angle);
+
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 30;
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = '#fcd34d';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                const dir = getTangentDir(angle);
+                const perpX = -dir.uy,
+                    perpY = dir.ux;
+                const tickLen = 10;
+                ctx.beginPath();
+                ctx.moveTo(p1.x + perpX * tickLen, p1.y + perpY * tickLen);
+                ctx.lineTo(p1.x - perpX * tickLen, p1.y - perpY * tickLen);
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 22;
+                ctx.beginPath();
+                ctx.arc(p1.x, p1.y, 9, 0, 2 * Math.PI);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#8a9fd0';
+                ctx.font = '10px "Segoe UI", sans-serif';
+                ctx.fillText('切点', p1.x + 14, p1.y - 6);
+
+                ctx.shadowColor = '#fb923c';
+                ctx.shadowBlur = 22;
+                ctx.beginPath();
+                ctx.arc(p2.x, p2.y, 9, 0, 2 * Math.PI);
+                ctx.fillStyle = '#fb923c';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#8a9fd0';
+                ctx.fillText('端点', p2.x + 14, p2.y - 6);
+
+                ctx.shadowColor = '#4ade80';
+                ctx.shadowBlur = 25;
+                ctx.beginPath();
+                ctx.arc(mid.x, mid.y, 9, 0, 2 * Math.PI);
+                ctx.fillStyle = '#4ade80';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#8a9fd0';
+                ctx.fillText('中点', mid.x + 14, mid.y - 6);
+
+                ctx.beginPath();
+                ctx.arc(mid.x, mid.y, 16, 0, 2 * Math.PI);
+                ctx.strokeStyle = 'rgba(74, 222, 128, 0.3)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#b4c8fc';
+                ctx.font = '14px "Segoe UI", monospace';
+                ctx.fillText(`角度: ${(angle * 180 / Math.PI % 360).toFixed(0)}°`, 20, 32);
+
+                ctx.font = '12px "Segoe UI", sans-serif';
+                const ly = 55;
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(20, ly, 20, 4);
+                ctx.fillStyle = '#8a9fd0';
+                ctx.fillText('切点 (分支0)', 46, ly + 4);
+                ctx.fillStyle = '#fb923c';
+                ctx.fillRect(20, ly + 18, 20, 4);
+                ctx.fillStyle = '#8a9fd0';
+                ctx.fillText('端点 (分支1, 参数差 π)', 46, ly + 22);
+                ctx.fillStyle = 'rgba(74, 222, 128, 0.5)';
+                ctx.fillRect(20, ly + 36, 20, 4);
+                ctx.fillStyle = '#8a9fd0';
+                ctx.fillText('中点 (固定圆上)', 46, ly + 40);
+                ctx.fillStyle = '#6a7fb0';
+                ctx.fillText(`长度: ${needleLen.toFixed(1)} px (恒定)`, 20, ly + 70);
+                ctx.fillStyle = '#fbbf2480';
+                ctx.fillText('💡 三尖内摆线 · 切点+端点 (参数差 π)', 20, ly + 100);
+            }
+
+            // ---- 模式2: 三个60°扇形（已修正为 旋转→平移→旋转→平移→旋转→平移） ----
+            function drawMode2() {
+                ctx.clearRect(0, 0, W, H);
+                ctx.fillStyle = '#0b1020';
+                ctx.fillRect(0, 0, W, H);
+
+                drawTriangleAndSectors();
+
+                if (trail1.length > 2) {
+                    ctx.beginPath();
+                    for (let i = 0; i < trail1.length; i++) {
+                        const p = trail1[i];
+                        if (i === 0) ctx.moveTo(p.x, p.y);
+                        else ctx.lineTo(p.x, p.y);
+                    }
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.5;
+                    ctx.shadowColor = '#fbbf2480';
+                    ctx.shadowBlur = 10;
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+
+                if (trail2.length > 2) {
+                    ctx.beginPath();
+                    for (let i = 0; i < trail2.length; i++) {
+                        const p = trail2[i];
+                        if (i === 0) ctx.moveTo(p.x, p.y);
+                        else ctx.lineTo(p.x, p.y);
+                    }
+                    ctx.strokeStyle = '#fb923c';
+                    ctx.lineWidth = 2.5;
+                    ctx.shadowColor = '#fb923c80';
+                    ctx.shadowBlur = 10;
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+
+                const { p1, p2 } = getTriangleEndpoints(angle);
+                const mid = getTriangleMidpoint(angle);
+                const needleLen = getTriangleLength(angle);
+
+                const in1 = pointInTriangle(p1.x, p1.y);
+                const in2 = pointInTriangle(p2.x, p2.y);
+                const allIn = in1 && in2;
+
+                const a = ((angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                const ph = Math.floor(a / (2 * Math.PI / 6)) % 6;
+                const isRot = ph % 2 === 0;
+                const vIdx = Math.floor(ph / 2) % 3;
+                const names = ['A', 'B', 'C'];
+                const phaseLabel = isRot ? `旋转 (绕顶点 ${names[vIdx]})` : `平移 (沿边 ${names[vIdx]}${names[(vIdx+1)%3]})`;
+
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 30;
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = allIn ? '#fcd34d' : '#ff4444';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 18;
+                ctx.beginPath();
+                ctx.arc(p1.x, p1.y, 8, 0, 2 * Math.PI);
+                ctx.fillStyle = in1 ? '#fbbf24' : '#ff4444';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#8a9fd0';
+                ctx.font = '10px "Segoe UI", sans-serif';
+                ctx.fillText('端点1', p1.x + 12, p1.y - 6);
+
+                ctx.shadowColor = '#fb923c';
+                ctx.shadowBlur = 18;
+                ctx.beginPath();
+                ctx.arc(p2.x, p2.y, 8, 0, 2 * Math.PI);
+                ctx.fillStyle = in2 ? '#fb923c' : '#ff4444';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillText('端点2', p2.x + 12, p2.y - 6);
+
+                ctx.shadowColor = '#4ade80';
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.arc(mid.x, mid.y, 8, 0, 2 * Math.PI);
+                ctx.fillStyle = '#4ade80';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#8a9fd0';
+                ctx.fillText('中点', mid.x + 12, mid.y - 6);
+
+                ctx.fillStyle = '#b4c8fc';
+                ctx.font = '14px "Segoe UI", monospace';
+                ctx.fillText(`阶段: ${phaseLabel}`, 20, 32);
+                ctx.fillText(`长度 = 高 = ${segLen.toFixed(0)} px`, 20, 52);
+
+                ctx.font = '12px "Segoe UI", sans-serif';
+                const ly = 75;
+                ctx.fillStyle = '#6a7fb0';
+                ctx.fillText(`实际长度: ${needleLen.toFixed(1)} px`, 20, ly + 0);
+                ctx.fillText(`线段 ${allIn ? '✅ 完全在三角形内部' : '❌ 超出边界!'}`, 20, ly + 20);
+
+                ctx.fillStyle = '#fbbf2480';
+                ctx.font = '11px "Segoe UI", sans-serif';
+                ctx.fillText('💡 旋转→平移→旋转→平移→旋转→平移 · 每步终点=下一步起点 · 半径=高 · 与对边相切', 20, ly + 50);
+            }
+
+            // ---- 主绘制 ----
+            function draw() {
+                if (currentMode === 0) drawMode0();
+                else if (currentMode === 1) drawMode1();
+                else drawMode2();
+            }
+
+            // ---- 更新 ----
+            function update() {
+                angle += speed;
+                if (angle > 2 * Math.PI * 3) angle -= 2 * Math.PI * 3;
+
+                if (currentMode === 1) {
+                    const { p1, p2 } = getDeltoidEndpoints(angle);
+                    if (trail1.length === 0 || Math.hypot(p1.x - trail1[trail1.length - 1].x, p1.y - trail1[trail1.length -
+                            1].y) > 0.5) {
+                        trail1.push(p1);
+                        if (trail1.length > MAX_TRAIL) trail1.splice(0, 20);
+                    }
+                    if (trail2.length === 0 || Math.hypot(p2.x - trail2[trail2.length - 1].x, p2.y - trail2[trail2.length -
+                            1].y) > 0.5) {
+                        trail2.push(p2);
+                        if (trail2.length > MAX_TRAIL) trail2.splice(0, 20);
+                    }
+                } else if (currentMode === 2) {
+                    const { p1, p2 } = getTriangleEndpoints(angle);
+                    if (trail1.length === 0 || Math.hypot(p1.x - trail1[trail1.length - 1].x, p1.y - trail1[trail1.length -
+                            1].y) > 0.5) {
+                        trail1.push(p1);
+                        if (trail1.length > MAX_TRAIL) trail1.splice(0, 20);
+                    }
+                    if (trail2.length === 0 || Math.hypot(p2.x - trail2[trail2.length - 1].x, p2.y - trail2[trail2.length -
+                            1].y) > 0.5) {
+                        trail2.push(p2);
+                        if (trail2.length > MAX_TRAIL) trail2.splice(0, 20);
+                    }
+                }
+                draw();
+            }
+
+            function animate() {
+                update();
+                animationId = requestAnimationFrame(animate);
+            }
+
+            function setMode(mode) {
+                currentMode = mode;
+                angle = 0;
+                trail1 = [];
+                trail2 = [];
+
+                modeButtons.forEach(btn => btn.classList.remove('active'));
+                modeButtons.forEach(btn => {
+                    if (parseInt(btn.dataset.mode) === mode) btn.classList.add('active');
+                });
+
+                const labels = [
+                    '🔵 模式 1: 挂谷集合定义 · 所有方向的单位线段',
+                    '🟢 模式 2: 三尖内摆线 · 切点+端点 (参数差 π) · 长度恒定',
+                    '🔶 模式 3: 三个60°扇形（已修正）· 旋转→平移→旋转→平移→旋转→平移 · 首尾相接'
+                ];
+                modeLabel.textContent = labels[mode];
+                draw();
+            }
+
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    setMode(parseInt(this.dataset.mode));
+                });
+            });
+
+            canvas.addEventListener('click', function() {
+                setMode((currentMode + 1) % 3);
+            });
+
+            setMode(0);
+            animate();
+
+            window.addEventListener('beforeunload', () => {
+                if (animationId) cancelAnimationFrame(animationId);
+            });
+        })();
+    </script>
+</body>
+</html>
